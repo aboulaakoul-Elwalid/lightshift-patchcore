@@ -31,6 +31,7 @@ uv sync --extra dev                 # or: pip install -e ".[dev]"
 uv run pytest                       # 16 tests: conformal, shift generator, B2 alignment, PatchCore core
 uv run python scripts/export_banks.py bottle hazelnut leather   # demo banks + held-out normal photos
 uv run uvicorn main:app --port 8021 --app-dir app               # demo at http://127.0.0.1:8021
+uv run streamlit run app/streamlit_app.py                       # batch test page (needs the API; set LIGHTSHIFT_API=http://127.0.0.1:8021)
 uv run python scripts/build_learning_report.py                  # rebuild the learning report from results/
 ```
 
