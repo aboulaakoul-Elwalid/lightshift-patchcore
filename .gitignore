@@ -1,5 +1,6 @@
 .venv/
-data/
+data/*
+!data/metrics_history.csv
 __pycache__/
 *.pyc
 *.pt
