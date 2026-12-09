@@ -435,7 +435,68 @@ def t_contam50():
     return _contam("contamination/rows_k50.csv", 50)
 
 
-TABLES = {"contam10": t_contam10, "contam50": t_contam50, "kn": t_kn, "gate": t_gate, "pilot_s5": t_pilot, "qr4_decision": t_qr4_decision, "qr3": t_qr3, "qr4_cat": t_qr4_cat,
+def t_negctl():
+    d = _csv("negctl/rows.csv")
+    if d is None:
+        return _missing("negctl/rows.csv")
+    d = d[d.k == 10]
+    a = d.groupby(["cat", "dtype", "shift", "variant"]).auroc.mean().unstack("variant")
+    t = d.groupby(["cat", "dtype", "variant"]).tpr.mean().unstack("variant")
+    rows = []
+    for (c, ty), x in a.groupby(level=[0, 1]):
+        dd = (x.b2a - x.none), (x.b2b - x.none)
+        rows.append([f"{c} / {ty}", f"{x.none.mean():.3f}", f"{x.b2a.mean():.3f}", f"{x.b2b.mean():.3f}",
+                     f"{100 * dd[0].min():+.1f}", f"{100 * dd[1].min():+.1f}",
+                     pct(t.loc[(c, ty), "none"]), pct(t.loc[(c, ty), "b2a"]), pct(t.loc[(c, ty), "b2b"])])
+    return table(["category / defect type", "AUROC vanilla", "AUROC B2a", "AUROC B2b", "worst change B2a (pts)", "worst change B2b (pts)",
+                  "TPR vanilla+B3", "TPR B2a+B3", "TPR B2b+B3"], rows)
+
+
+def t_alarm():
+    d = _csv("drift_alarm/rows.csv")
+    if d is None:
+        return _missing("drift_alarm/rows.csv")
+    from sklearn.metrics import roc_auc_score
+    d = d.assign(harm=d.fpr_src >= 0.3)
+    rows = []
+    for c, x in d.groupby("cat"):
+        r = [c, f"{x.null_mean.iloc[0]:.3f}", f"{int(x.harm.sum())} of 25"]
+        for f in ("flag_A", "flag_B"):
+            fl = x[f] > 0.5
+            r.append(f"{int((fl & x.harm).sum())}/{int(x.harm.sum())}")
+            r.append(f"{int((~fl & ~x.harm).sum())}/{int((~x.harm).sum())}")
+        r.append(f"{roc_auc_score(x.harm, x.z):.2f}")
+        rows.append(r)
+    return table(["category", "null mean (clean batches of 10)", "harmful conditions", "rule A: harm caught", "rule A: harmless left alone",
+                  "rule B: harm caught", "rule B: harmless left alone", "AUROC of drift for harm"], rows)
+
+
+def t_b4():
+    d = _csv("b4/rows.csv")
+    if d is None:
+        return _missing("b4/rows.csv")
+    s = d[d["shift"] != "clean"]
+    rows = []
+    for (c, v), x in list(s.groupby(["cat", "variant"])) + [(("all", v), x) for v, x in s.groupby("variant")]:
+        rows.append([c, {"none": "vanilla / B3", "b2a": "B2a + B3"}[v], f"{x.auroc.mean():.3f}", pct(x.fpr_src.mean()), pct(x.fpr_b3.mean()), pct(x.tpr_src.mean()), pct(x.tpr_b3.mean())])
+    return table(["category", "variant", "AUROC", "FPR at source threshold", "FPR after B3", "TPR at source threshold", "TPR after B3"], rows, num_from=2)
+
+
+def t_b5():
+    import json
+    p = R / "b5/rows.json"
+    if not p.exists():
+        return _missing("b5/rows.json")
+    j = json.loads(p.read_text())
+    rows = []
+    for c, v in j.items():
+        for k, x in v.items():
+            size, crop = k.split("_")
+            rows.append([c, size, "object crop" if crop == "crop" else "full image", pct(x["mean_crop_area"]), f"{x['auroc']:.3f}", f"{x['n_good']} / {x['n_bad']}"])
+    return table(["category", "input size", "front end", "image area kept", "image AUROC", "good / defective test images"], rows, num_from=3)
+
+
+TABLES = {"negctl": t_negctl, "alarm": t_alarm, "b4": t_b4, "b5": t_b5, "contam10": t_contam10, "contam50": t_contam50, "kn": t_kn, "gate": t_gate, "pilot_s5": t_pilot, "qr4_decision": t_qr4_decision, "qr3": t_qr3, "qr4_cat": t_qr4_cat,
           "qr1": t_qr1, "qr6": t_qr6, "b1": t_b1, "qr5": t_qr5}
 
 

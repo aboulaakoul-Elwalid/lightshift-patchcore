@@ -34,3 +34,14 @@ def test_greedy_coreset_covers_both_clusters():
 def test_coreset_returns_all_when_frac_one():
     pts = torch.randn(20, 5)
     assert greedy_coreset(pts, 1.0).shape == pts.shape
+
+
+def test_padim_scores_shifted_features_higher():
+    import torch
+
+    from lightshift.padim import PaDiM
+
+    torch.manual_seed(0)
+    x = torch.randn(40, 16, 64)
+    m = PaDiM(d=20).fit(x)
+    assert m.scores(x[:5] + 3).min() > 3 * m.scores(x[:5]).max()
