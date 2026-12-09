@@ -117,13 +117,13 @@ def meta():
 
 def _check(category: str, family: str, severity: int):
     if category not in CATEGORIES:
-        return None, None, f"unknown category {category}"
+        return None, None, f"catégorie inconnue : {category}"
     fam = None if family in (None, "none", "clean", "") else family
     if fam is not None and fam not in SHIFT_FAMILIES:
-        return None, None, f"unknown family {family}"
+        return None, None, f"famille inconnue : {family}"
     sev = int(severity) if fam else 0
     if fam and not 1 <= sev <= 5:
-        return None, None, "severity must be 1..5"
+        return None, None, "la sévérité doit être comprise entre 1 et 5"
     return fam, sev, None
 
 
@@ -147,7 +147,7 @@ async def calibrate(category: str = Form("bottle"), family: str = Form("none"), 
         for f in files[:50]:
             imgs.append(Image.open(io.BytesIO(await f.read())))
     if len(imgs) < 2:
-        return {"error": "need at least 2 normal photos"}
+        return {"error": "au moins 2 photos normales sont nécessaires"}
     b = get_bank(category)
     E = ext()
     raws = [E.raw(maybe_shift(i, fam, sev)) for i in imgs]
@@ -194,7 +194,7 @@ async def predict(file: UploadFile = File(...), category: str = Form("bottle"), 
     if calib_id:
         s = _sessions.get(calib_id)
         if s is None or s["cat"] != category:
-            return {"error": "calibration expired or for another category: calibrate again"}
+            return {"error": "calibration expirée ou d'une autre catégorie : recalibrez"}
         al = b2.align(raw, "mean", s["tgt"], ref_moments(b))
         res["pipelines"] = {
             "vanilla": van,
