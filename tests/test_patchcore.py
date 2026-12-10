@@ -45,3 +45,51 @@ def test_padim_scores_shifted_features_higher():
     x = torch.randn(40, 16, 64)
     m = PaDiM(d=20).fit(x)
     assert m.scores(x[:5] + 3).min() > 3 * m.scores(x[:5]).max()
+
+
+def test_health_and_metrics_endpoints():
+    import sys
+    from pathlib import Path
+
+    from fastapi.testclient import TestClient
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "app"))
+    import main  # noqa: E402
+
+    c = TestClient(main.app)
+    h = c.get("/health").json()
+    assert h["status"] in ("ok", "degraded") and "uptime_s" in h
+    m = c.get("/metrics").json()
+    assert {"calls", "latency", "sessions", "bank_patches"} <= set(m)
+
+
+def test_corruptions_keep_size_and_are_deterministic():
+    import numpy as np
+    from PIL import Image
+
+    from lightshift.corrupt import KINDS, corrupt
+
+    rng = np.random.default_rng(0)
+    img = Image.fromarray(rng.integers(0, 255, (96, 128, 3), dtype=np.uint8))
+    for kind in KINDS:
+        a, b = corrupt(img, kind, 3, seed=1), corrupt(img, kind, 3, seed=1)
+        assert a.size == img.size and np.array_equal(np.asarray(a), np.asarray(b))
+        assert not np.array_equal(np.asarray(a), np.asarray(img))
+
+
+def test_aupro_separates_good_from_random_maps():
+    import sys
+    from pathlib import Path
+
+    import numpy as np
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    import pixel_shift as ps
+
+    rng = np.random.default_rng(0)
+    m = np.zeros((4, 64, 64), bool)
+    m[:, 20:30, 20:30] = True
+    good = rng.random((4, 64, 64)) * 0.5
+    good[m] += 1.0
+    assert ps.aupro(good, m) > 0.9
+    assert ps.aupro(rng.random((4, 64, 64)), m) < 0.3

@@ -19,3 +19,4 @@ results/*
 !results/contamination/
 !results/report/
 results/report/lightshift-project-report.html
+mlflow.db

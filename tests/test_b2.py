@@ -42,3 +42,36 @@ def test_unknown_mode_and_missing_moments():
         except ValueError:
             continue
         raise AssertionError("expected ValueError")
+
+
+def test_instance_matches_reference_moments_per_image():
+    import torch
+
+    from lightshift import b2
+
+    torch.manual_seed(0)
+    ref = b2.Moments(torch.zeros(8), torch.ones(8) * 4.0)
+    x = torch.randn(3, 500, 8) * 7 + 5
+    y = b2.align(x, "instance", None, ref)
+    assert torch.allclose(y.mean(1), torch.zeros(3, 8), atol=1e-4)
+    assert torch.allclose(y.var(1, unbiased=False), torch.full((3, 8), 4.0), rtol=1e-3)
+
+
+def test_coral_recovers_reference_covariance():
+    import torch
+
+    from lightshift import b2
+
+    torch.manual_seed(0)
+    c = 6
+    a = torch.randn(c, c)
+    cr = a @ a.T + torch.eye(c)
+    ref_x = torch.randn(20000, c) @ torch.linalg.cholesky(cr).T
+    b = torch.randn(c, c) * 0.5 + torch.eye(c)
+    tgt_x = ref_x @ b.T + 3.0  # a linear "lighting" change
+    ref = b2.cov_moments([ref_x], shrink=0.0)
+    tgt = b2.cov_moments([tgt_x], shrink=0.0)
+    out = b2.align(tgt_x, "coral", tgt, ref)
+    got = torch.cov(out.T.double())
+    assert torch.allclose(got, ref.cov, rtol=0.05, atol=0.15)
+    assert torch.allclose(out.mean(0), ref.mean, atol=0.05)

@@ -15,6 +15,7 @@ from __future__ import annotations
 import base64
 import io
 import sys
+import time
 import uuid
 from collections import OrderedDict
 from pathlib import Path
@@ -39,7 +40,21 @@ CALIB = HERE / "static" / "calib"
 CATEGORIES = ["bottle", "hazelnut", "leather"]
 ALPHA = 0.1
 
-app = FastAPI(title="LightShift-PatchCore demo", version="0.3")
+app = FastAPI(title="LightShift-PatchCore demo", version="0.4")
+_T0 = time.time()
+_LAT: dict[str, list[float]] = {}
+_CALLS = {"calibrate": 0, "predict": 0}
+
+
+@app.middleware("http")
+async def _timing(request, call_next):
+    t = time.perf_counter()
+    resp = await call_next(request)
+    if request.url.path.startswith("/api/") or request.url.path in ("/health", "/metrics"):
+        _LAT.setdefault(request.url.path, []).append((time.perf_counter() - t) * 1000)
+        _LAT[request.url.path] = _LAT[request.url.path][-500:]
+    return resp
+
 app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
 
 _ext: Extractor | None = None
@@ -109,9 +124,25 @@ def index():
     return FileResponse(HERE / "static" / "index.html")
 
 
+@app.get("/health")
+def health():
+    """Liveness + readiness: the bank files for every category must be present."""
+    missing = [c for c in CATEGORIES if not (BANKS / f"{c}.pt").exists()]
+    return {"status": "ok" if not missing else "degraded", "missing_banks": missing, "uptime_s": round(time.time() - _T0, 1),
+            "version": app.version}
+
+
+@app.get("/metrics")
+def metrics():
+    """Request counters and latency (ms) per endpoint over the last 500 calls, plus bank sizes."""
+    lat = {k: {"n": len(v), "p50_ms": float(np.percentile(v, 50)), "p95_ms": float(np.percentile(v, 95))} for k, v in _LAT.items() if v}
+    return {"calls": dict(_CALLS), "latency": lat, "sessions": len(_sessions),
+            "bank_patches": {c: int(b["bank"].shape[0]) for c, b in _banks.items()}, "uptime_s": round(time.time() - _T0, 1)}
+
+
 @app.get("/api/meta")
 def meta():
-    return {"categories": CATEGORIES, "families": list(SHIFT_FAMILIES), "severities": [1, 2, 3, 4, 5], "version": "0.3",
+    return {"categories": CATEGORIES, "families": list(SHIFT_FAMILIES), "severities": [1, 2, 3, 4, 5], "version": "0.4",
             "builtin_normals": {c: len(list((CALIB / c).glob("*.jpg"))) for c in CATEGORIES if (CALIB / c).exists()}}
 
 
@@ -158,6 +189,7 @@ async def calibrate(category: str = Form("bottle"), family: str = Form("none"), 
     n = len(imgs)
     drift = float(((tgt.mean - ref.mean).abs() / torch.sqrt(ref.var + 1e-6)).mean())
     sid = uuid.uuid4().hex[:12]
+    _CALLS["calibrate"] += 1
     _sessions[sid] = {"cat": category, "tgt": tgt, "thr_none": conformal_threshold(s_none, ALPHA),
                       "thr_b2": conformal_threshold(s_b2, ALPHA), "fam": fam, "sev": sev}
     while len(_sessions) > 32:
@@ -181,6 +213,7 @@ def _one(raw: torch.Tensor, bank: torch.Tensor, thr: float, pil: Image.Image, he
 @app.post("/api/predict")
 async def predict(file: UploadFile = File(...), category: str = Form("bottle"), family: str = Form("none"),
                   severity: int = Form(0), calib_id: str = Form("")):
+    _CALLS["predict"] += 1
     fam, sev, err = _check(category, family, severity)
     if err:
         return {"error": err}

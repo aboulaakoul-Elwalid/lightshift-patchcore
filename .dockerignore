@@ -1,0 +1,9 @@
+.venv
+data
+results
+.git
+__pycache__
+*.pyc
+mlruns
+receipts
+.pytest_cache

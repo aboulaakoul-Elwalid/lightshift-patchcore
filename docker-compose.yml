@@ -1,0 +1,18 @@
+# docker compose up --build        -> API on :8021, dashboard on :8501, MLflow UI on :5000
+# Prerequisite: app/banks/*.pt (python scripts/export_banks.py bottle hazelnut leather) - not in git (large, derived from MVTec AD).
+services:
+  api:
+    build: .
+    ports: ["8021:8021"]
+    volumes: ["./app/banks:/srv/app/banks:ro"]
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "src/dashboard.py", "--server.port", "8501", "--server.address", "0.0.0.0"]
+    environment: {LIGHTSHIFT_API: "http://api:8021"}
+    ports: ["8501:8501"]
+    depends_on: [api]
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:latest
+    command: mlflow server --host 0.0.0.0 --port 5000 --backend-store-uri sqlite:////mlflow/mlflow.db
+    ports: ["5000:5000"]
+    volumes: [".:/mlflow"]

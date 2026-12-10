@@ -30,6 +30,8 @@ dependencies = [
 # heavy install - keep out of the default set.
 fits = ["anomalib>=2.0", "lightning>=2.2"]
 dev = ["pytest>=8.0"]
+# MLflow experiment tracking (scripts/log_mlflow.py); sqlalchemy/alembic for the SQLite backend
+mlops = ["mlflow-skinny>=3.0", "sqlalchemy>=2.0", "alembic>=1.13"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
