@@ -1,0 +1,13 @@
+<section id="grid">
+<h2>D9f. The full comparison grid (sujet 4.3–4.5): all methods, 3 seeds, confidence intervals</h2>
+<p>The earlier sections used one split seed and a subset of methods. This is the complete grid (<code>scripts/full_grid.py</code>, <code>scripts/grid_analyze.py</code>): three categories × <b>three seeds</b> (split, coreset and shift seeds) × 15 shifted conditions (5 families × severities 2, 3, 4) × k = 10 target photos × 5 draws. Methods: vanilla, B1 (equal-memory augmented bank), four B2 variants (a: mean; b: mean+std; <b>instance</b>: per-image statistics, no target data; <b>CORAL</b>: shrunk covariance alignment) and B3. Added metrics: AP and F1. The confidence intervals resample the test images (300 paired bootstraps); they do <b>not</b> include seed or draw variance.</p>
+{{TABLE:grid}}
+{{TABLE:grid_pair}}
+<div class="claim"><b>Reading.</b> (1) The fixed threshold fails: 34% false alarms at AUROC 0.992. (2) B3 alone brings it to 7.9% for a 3.8-point detection cost. (3) B2a does not change the false-alarm rate (+0.6 points, CI [+0.3; +0.9]) but adds +2.8 detection points [+2.5; +3.1] and +0.4 AUROC points: it repairs ranking, B3 repairs calibration. (4) <b>Instance normalisation needs no target data</b> and cuts the source-threshold false alarms from 34% to 26% at no AUROC cost, a useful zero-photo fallback. (5) B2b and CORAL raise detection but overshoot the false-alarm target (17% and 77%): see D9g. (6) B1 gives the best AUROC but it sees the same shift families and generator as the test, so it is near-oracle (D6 held-out arm shows no gain on unseen families).</div>
+<h3>Ablations (mandatory in the sujet)</h3>
+<ul>
+<li><b>Layers:</b> layer 3 alone (AUROC 0.990) beats layer 2 alone (0.980); both together 0.994. B2a raises all three (0.997–0.998).</li>
+<li><b>Coreset size:</b> 1% coreset costs 1.5 AUROC points and raises source-threshold false alarms to 40% (25% coreset: 27%). With B1 at equal memory even a 1% coreset keeps AUROC 1.000 (caveat: seen shifts).</li>
+<li><b>Not run:</b> B1 one family at a time; the learned adapter (sujet B4).</li>
+</ul>
+</section>

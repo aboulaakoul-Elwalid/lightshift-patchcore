@@ -18,5 +18,16 @@ results/*
 !results/b1/
 !results/contamination/
 !results/report/
+!results/negctl/
+!results/drift_alarm/
+!results/b4/
+!results/b5/
+!results/limits/
+!results/pixel/
+!results/tta/
+!results/insample/
+!results/rd/
+!results/grid/
+results/grid/*.pkl
 results/report/lightshift-project-report.html
 mlflow.db

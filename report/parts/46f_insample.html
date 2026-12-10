@@ -1,0 +1,6 @@
+<section id="insample">
+<h2>D9g. A bias nobody registered: fitting the alignment and setting the threshold on the same photos</h2>
+<p>In the grid, B2b and CORAL overshoot the false-alarm target. Our hypothesis: the k photos that fit the alignment are also the photos that set the B3 threshold. A flexible alignment makes those photos look unusually normal, so the threshold is too low for new photos, and the scores of the calibration photos are no longer exchangeable with the test scores: the conformal guarantee breaks. We tested it (<code>scripts/insample_check.py</code>): fit the alignment on 10 photos but set the threshold on 10 <i>other</i> photos.</p>
+{{TABLE:insample}}
+<div class="claim"><b>Result: confirmed.</b> CORAL goes from 76% to 7% false alarms and B2b from 19% to 8% when the threshold is set on held-out photos. The "no alignment" row (no fitting, so no bias) shows the sampling noise of the comparison (≈ ±5 points). <b>Recommendation:</b> use separate photos to fit the alignment and to calibrate the threshold (cross-fitting), which needs about 2k photos. B2a has the same issue to a smaller extent, which is part of why its false-alarm rate sits slightly above the 10% target in the grid.</div>
+</section>

@@ -1,0 +1,86 @@
+{
+ "can": {
+  "256_full": {
+   "auroc": 0.4765432098765432,
+   "n_good": 72,
+   "n_bad": 90,
+   "mean_crop_area": 1.0,
+   "bank_shape": [
+    9600,
+    1536
+   ]
+  },
+  "256_crop": {
+   "auroc": 0.46990740740740744,
+   "n_good": 72,
+   "n_bad": 90,
+   "mean_crop_area": 0.8349934895833333,
+   "bank_shape": [
+    9600,
+    1536
+   ]
+  },
+  "512_full": {
+   "auroc": 0.4893518518518518,
+   "n_good": 72,
+   "n_bad": 90,
+   "mean_crop_area": 1.0,
+   "bank_shape": [
+    38400,
+    1536
+   ]
+  },
+  "512_crop": {
+   "auroc": 0.47175925925925927,
+   "n_good": 72,
+   "n_bad": 90,
+   "mean_crop_area": 0.8349934895833333,
+   "bank_shape": [
+    38400,
+    1536
+   ]
+  }
+ },
+ "vial": {
+  "256_full": {
+   "auroc": 0.8503401360544217,
+   "n_good": 35,
+   "n_bad": 105,
+   "mean_crop_area": 1.0,
+   "bank_shape": [
+    9600,
+    1536
+   ]
+  },
+  "256_crop": {
+   "auroc": 0.8299319727891157,
+   "n_good": 35,
+   "n_bad": 105,
+   "mean_crop_area": 0.956578947368421,
+   "bank_shape": [
+    9600,
+    1536
+   ]
+  },
+  "512_full": {
+   "auroc": 0.7937414965986396,
+   "n_good": 35,
+   "n_bad": 105,
+   "mean_crop_area": 1.0,
+   "bank_shape": [
+    38400,
+    1536
+   ]
+  },
+  "512_crop": {
+   "auroc": 0.8190476190476191,
+   "n_good": 35,
+   "n_bad": 105,
+   "mean_crop_area": 0.956578947368421,
+   "bank_shape": [
+    38400,
+    1536
+   ]
+  }
+ }
+}

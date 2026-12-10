@@ -496,7 +496,78 @@ def t_b5():
     return table(["category", "input size", "front end", "image area kept", "image AUROC", "good / defective test images"], rows, num_from=3)
 
 
-TABLES = {"negctl": t_negctl, "alarm": t_alarm, "b4": t_b4, "b5": t_b5, "contam10": t_contam10, "contam50": t_contam50, "kn": t_kn, "gate": t_gate, "pilot_s5": t_pilot, "qr4_decision": t_qr4_decision, "qr3": t_qr3, "qr4_cat": t_qr4_cat,
+def t_grid():
+    import json
+    p = R / "grid/summary.json"
+    if not p.exists():
+        return _missing("grid/summary.json")
+    j = json.loads(p.read_text())
+    rows = [[k, f"{v['auroc'][0]:.3f} [{v['auroc'][1]:.3f}; {v['auroc'][2]:.3f}]", f"{v['ap']:.3f}", pct(v["fpr"][0], 1), pct(v["tpr"][0], 1), f"{v['f1'][0]:.3f}"]
+            for k, v in j["main"].items()]
+    return table(["method", "AUROC [95% CI]", "AP", "FPR", "TPR", "F1"], rows)
+
+
+def t_grid_pair():
+    import json
+    p = R / "grid/summary.json"
+    if not p.exists():
+        return _missing("grid/summary.json")
+    j = json.loads(p.read_text())
+    f = lambda v: f"{100 * v[0]:+.1f} [{100 * v[1]:+.1f}; {100 * v[2]:+.1f}]"  # noqa: E731
+    rows = [[k, f(v["auroc"]), f(v["tpr"]), f(v["fpr"])] for k, v in j["paired"].items() if not k.startswith("B3 only")]
+    return table(["method vs B3-only (points)", "AUROC", "TPR", "FPR"], rows)
+
+
+def t_insample():
+    d = _csv("insample/rows.csv")
+    if d is None:
+        return _missing("insample/rows.csv")
+    rows = [[v, pct(x.fpr_insample.mean(), 1), pct(x.fpr_heldout.mean(), 1), f"{x.mean_score_fit.mean():.3f}", f"{x.mean_score_held.mean():.3f}"] for v, x in d.groupby("variant")]
+    return table(["alignment", "FPR, threshold on the fitting photos", "FPR, threshold on 10 other photos", "mean score, fitting photos", "mean score, unseen target photos"], rows)
+
+
+def t_limits():
+    d = _csv("limits/rows.csv")
+    if d is None:
+        return _missing("limits/rows.csv")
+    d = d.assign(kind=d["shift"].str.split("-").str[0])
+    rows = []
+    for kind, x in d.groupby("kind"):
+        n, a = x[x.variant == "none"], x[x.variant == "b2a"]
+        rows.append([kind, f"{n.auroc.mean():.3f}", pct(n.fpr_src.mean()), pct(n.fpr_b3.mean()), pct(n.tpr_b3.mean()), f"{a.auroc.mean():.3f}", pct(a.tpr_b3.mean())])
+    return table(["perturbation", "AUROC vanilla", "FPR source thr.", "FPR B3", "TPR B3", "AUROC B2a", "TPR B2a+B3"], rows)
+
+
+def t_pixel():
+    d = _csv("pixel/rows.csv")
+    if d is None:
+        return _missing("pixel/rows.csv")
+    rows = []
+    for c, x in d.groupby("shift"):
+        r = [c]
+        for v in ("none", "b2a", "b2inst"):
+            y = x[x.variant == v]
+            r += [f"{y.pixel_auroc.mean():.3f}", f"{y.aupro.mean():.3f}"]
+        rows.append(r)
+    return table(["condition", "pixel AUROC vanilla", "AU-PRO vanilla", "pixel AUROC B2a", "AU-PRO B2a", "pixel AUROC instance", "AU-PRO instance"], rows)
+
+
+def t_models():
+    rows = []
+    d = _csv("tta/rows.csv")
+    if d is not None:
+        s = d[d["shift"] != "clean"]
+        for v, lab in (("none", "PatchCore, B3 only"), ("b2a", "PatchCore + B2a + B3"), ("tta", "RoDA-inspired affine test-time adaptation (simplified) + B3")):
+            x = s[s.variant == v]
+            rows.append([lab, f"{x.auroc.mean():.3f}", pct(x.fpr_src.mean()), pct(x.fpr_b3.mean()), pct(x.tpr_b3.mean())])
+    d = _csv("rd/rows.csv")
+    if d is not None:
+        x = d[d["shift"] != "clean"]
+        rows.append(["Reverse Distillation (trained), B3 only", f"{x.auroc.mean():.3f}", pct(x.fpr_src.mean()), pct(x.fpr_b3.mean()), pct(x.tpr_b3.mean())])
+    return table(["model / method", "AUROC", "FPR source thr.", "FPR B3", "TPR B3"], rows) if rows else _missing("tta/rd rows")
+
+
+TABLES = {"grid": t_grid, "grid_pair": t_grid_pair, "insample": t_insample, "limits": t_limits, "pixel": t_pixel, "models": t_models, "negctl": t_negctl, "alarm": t_alarm, "b4": t_b4, "b5": t_b5, "contam10": t_contam10, "contam50": t_contam50, "kn": t_kn, "gate": t_gate, "pilot_s5": t_pilot, "qr4_decision": t_qr4_decision, "qr3": t_qr3, "qr4_cat": t_qr4_cat,
           "qr1": t_qr1, "qr6": t_qr6, "b1": t_b1, "qr5": t_qr5}
 
 

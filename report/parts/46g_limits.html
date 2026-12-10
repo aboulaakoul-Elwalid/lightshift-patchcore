@@ -1,0 +1,12 @@
+<section id="limits">
+<h2>D9h. Limits (sujet QR6): blur, perspective, rotation; pixel metrics; other models</h2>
+<h3>Non-photometric perturbations (<code>scripts/qr6_limits.py</code>)</h3>
+{{TABLE:limits}}
+<p>Blur leaves ranking intact (AUROC 1.000) but the source threshold still raises false alarms; B3 fixes that. Rotation and perspective <b>destroy ranking</b> (AUROC 0.82 under rotation, 0.73 on leather) and B2a repairs almost nothing; B3 keeps its false-alarm rate but detection falls to 55%. The sujet's prediction is confirmed: these repairs do not cover geometric shifts. (CORAL shows AUROC 1.000 but 55–88% false alarms: the in-sample bias of D9g.) Logical anomalies (MVTec LOCO) were not tested.</p>
+<h3>Pixel level (<code>scripts/pixel_shift.py</code>)</h3>
+{{TABLE:pixel}}
+<p>Four of the five shift families barely move the pixel metrics. Directional shading does: AU-PRO falls from 0.923 to 0.768 and pixel AUROC from 0.989 to 0.949; B2a recovers most of it (0.849 and 0.976). B3 does not change pixel metrics (it only moves a threshold).</p>
+<h3>Other models and a literature method</h3>
+{{TABLE:models}}
+<p>A PaDiM-style scorer (D9d) shows the same threshold failure and B3 repair. The <b>RoDA-inspired test-time adaptation</b> (affine map of frozen features minimising nearest-neighbour distance of the k target photos; a simplified stand-in, <i>not</i> a reproduction of Liao et al.) brings the source-threshold false-alarm rate down to 12% without losing detection, better than B2a (32%). Caveats: one seed, severity 3 only, and its risk of absorbing real defects (contamination) is untested. <b>Reverse Distillation</b> (a trained model of a different nature, 100 epochs per category, clean AUROC 1.000 on all three categories) is more robust than PatchCore to gamma, brightness, contrast and colour temperature (source-threshold false alarms 5–14%) but collapses under directional shading (92% false alarms, AUROC 0.97); B3 repairs shading (3%) but its recalibrated false-alarm rate is noisier across categories (bottle 29%, mean 15%) at k = 10. So the threshold failure is not specific to memory-bank models, though its size depends on the model and the shift family. B2 does not apply to it (no frozen feature statistics to align).</p>
+</section>

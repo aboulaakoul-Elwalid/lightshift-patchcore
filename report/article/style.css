@@ -1,0 +1,18 @@
+@page{size:A4;margin:14mm 14mm 16mm 14mm}
+*{box-sizing:border-box}
+body{font:9.6pt/1.38 "Times New Roman",Times,serif;color:#111;margin:0}
+h1{font-size:16pt;text-align:center;margin:0 0 3pt}
+.authors{text-align:center;font-size:10pt;margin-bottom:6pt}
+.abs{border-top:.6pt solid #444;border-bottom:.6pt solid #444;padding:4pt 2pt;margin:6pt 0 8pt;font-size:9pt}
+h2{font-size:11.5pt;margin:9pt 0 3pt;border-bottom:.4pt solid #888}
+h3{font-size:10pt;margin:6pt 0 2pt;font-style:italic}
+p{margin:3pt 0;text-align:justify}
+table{border-collapse:collapse;width:100%;font:8pt/1.25 "Helvetica Neue",Arial,sans-serif;margin:4pt 0}
+th,td{border-top:.4pt solid #999;border-bottom:.4pt solid #999;padding:1.5pt 3pt;text-align:left}
+th{background:#eee}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+.cap{font:italic 8.3pt Helvetica,Arial,sans-serif;margin:1pt 0 6pt;color:#333}
+code{font:8.4pt "DejaVu Sans Mono",monospace}
+.ref{font-size:8.3pt;margin:1pt 0}
+.eq{text-align:center;margin:3pt 0;font-style:italic}
+.box{border:.6pt solid #a33;padding:3pt 5pt;font-size:9pt;margin:4pt 0;background:#fbf3f1}
