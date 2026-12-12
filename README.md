@@ -59,6 +59,8 @@ Données : MVTec AD dans `/mnt/data-ssd/mvtec_ad_full`, MVTec AD 2 dans `/mnt/da
 | contrôles : défauts effacés ? alarme de dérive, recadrage B5 | `scripts/negctl.py`, `scripts/drift_alarm.py`, `scripts/b5_crop.py` | `results/negctl/`, … |
 | suivi MLflow | `scripts/log_mlflow.py` (`pip install -e ".[mlops]"`) | `mlflow.db` |
 | rapport PDF livrable (Typst, français) | `scripts/make_report_assets.py` puis `typst compile report/typst/main.typ` | `results/report/rapport-lightshift-patchcore-fr.pdf` |
+| généralité : VisA et MVTec LOCO (anomalies logiques) | `scripts/generality.py` | `results/generality/` |
+| RoDA-BN (adaptation des BatchNorm, Sinkhorn) | `scripts/roda_bn.py` | `results/roda/` |
 | B1 une famille à la fois ; adaptateur appris B4 | `scripts/b1_family.py`, `scripts/b4_adapter.py` | `results/b1family/`, `results/b4adapter/` |
 | premier pilote (conservé pour mémoire) | `scripts/pilot_shift_eval.py` | `results/pilot/` |
 | soumission MVTec AD 2 | `scripts/build_submission.py` | `results/mad2_submission/` |
@@ -71,6 +73,7 @@ src/lightshift/  patchcore.py (extracteur, coreset glouton, score) · b2.py (ali
 scripts/         scripts d'expériences et de construction du rapport (ci-dessus)
 app/             démo : FastAPI (/health, /metrics, /api/*) + une page HTML en français ; banks/ et static/calib générés par export_banks.py
 Dockerfile, docker-compose.yml, .github/workflows/ci.yml   conteneur (API, tableau de bord, MLflow) et intégration continue
+                 construction testée : `podman build -t lightshift-patchcore:0.4 --from docker.io/library/python:3.11-slim .` puis `podman run -p 8021:8021 lightshift-patchcore:0.4` (démarrage ≈ 40 s)
 docs/            hypotheses.md (QR1-QR6 + amendements datés), revue_litterature.md, donnees.md, protocole.md, journal.md, REPRODUCIBILITE.md, repro-gate.md
 receipts/        reçus de la validation de reproduction
 tests/           22 tests unitaires

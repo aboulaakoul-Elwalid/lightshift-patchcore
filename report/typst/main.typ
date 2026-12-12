@@ -2,6 +2,8 @@
 #import "generated/tables.typ": *
 #import "generated/numbers.typ": N
 #show: report-document
+#set text(size: 10pt)
+#set par(leading: 0.62em)
 
 #cover(
   "Projet de module",
@@ -40,7 +42,7 @@ Une caméra d'inspection est réglée pour un éclairage donné. En production, 
 
 Le sujet formule six questions (QR1 à QR6). Nous les avons enregistrées avant les mesures dans `docs/hypotheses.md`, avec des amendements datés lorsqu'une hypothèse a été falsifiée.
 
-#styled-table((1.2cm, 14cm), ("QR", "Question"), (
+#styled-table((1.2cm, 14cm), ("QR", "Question"), text-cols: true, (
   ("QR1", "La dérive des statistiques de caractéristiques prédit-elle la baisse de précision ?"),
   ("QR2", "Le taux de fausses alarmes dépend-il de la prévalence des défauts ? (hypothèse falsifiée)"),
   ("QR3", "B3 garantit-il le taux de fausses alarmes visé ?"),
@@ -74,7 +76,7 @@ Les benchmarks visés sont MVTec AD (Bergmann et al., 2019) et MVTec AD 2, qui c
 
 Les détails figurent dans `docs/donnees.md` et `docs/protocole.md`. Les hyperparamètres sont fixés a priori : couches 2 et 3, résolution 256, coreset 25 %, α = 0,1.
 
-#styled-table((3cm, 5.2cm, 7.5cm), ("Jeu", "Contenu utilisé", "Usage"), (
+#styled-table((3cm, 5.2cm, 7.5cm), ("Jeu", "Contenu utilisé", "Usage"), text-cols: true, (
   ("MVTec AD", "bottle, hazelnut, leather", "Décalages synthétiques (gamma, luminosité, contraste, température de couleur, ombrage)"),
   ("MVTec AD 2", "can, vial, sheet_metal (éclairages réels)", "Vérification sur de vraies conditions (sur-/sous-exposé, shift_1, shift_2)"),
   ("Séparation", "banque / calibration / réserve / test", "Aucune photo n'est partagée entre ces rôles ; les photos de calibration B3 viennent de la réserve cible"),
@@ -96,7 +98,7 @@ Avec $n$ photos normales du nouvel éclairage, le seuil est le $k$-ième plus pe
 
 Les caractéristiques cibles sont ramenées vers les statistiques de la banque, calculées par canal sur des photos normales cibles.
 
-#styled-table((3.2cm, 12.5cm), ("Variante", "Transformation"), (
+#styled-table((3.2cm, 12.5cm), ("Variante", "Transformation"), text-cols: true, (
   ("B2a", "Translation des moyennes par canal."),
   ("B2b", "Moyenne puis rapport des écarts-types σ_réf / σ_cible (la version initiale multipliait par σ_cible : issue #3, corrigée)."),
   ("B2-instance", "Statistiques calculées image par image : aucune photo cible nécessaire."),
@@ -113,12 +115,12 @@ Un adaptateur résiduel $f + W f$ (initialisé à zéro, rang 64, 256 ou plein, 
 
 = 5. Mise en œuvre et déploiement
 
-#styled-table((4cm, 11.7cm), ("Élément", "Réalisation"), (
+#styled-table((4cm, 11.7cm), ("Élément", "Réalisation"), text-cols: true, (
   ("Code", "`src/lightshift/` : patchcore.py, b2.py, b3.py, padim.py, shift.py, corrupt.py ; scripts d'expériences dans `scripts/`."),
   ("Tests", "22 tests unitaires (conformité, générateur de décalages, B2, noyau PatchCore, endpoints, AU-PRO) ; CI GitHub Actions."),
   ("API", "FastAPI : `/api/*`, `/health` (état et banques manquantes), `/metrics` (compteurs et latences)."),
   ("Démonstrateur", "https://lightshift.elwalid.dev (interface en français) ; page de test Streamlit sous `/test/`."),
-  ("Conteneurs", "Dockerfile et docker-compose (api, tableau de bord, mlflow). *L'image n'a pas été construite* faute d'espace disque sur la machine."),
+  ("Conteneurs", "Dockerfile et docker-compose (api, tableau de bord, mlflow). L'image (2,4 Go) a été construite avec Podman, testée (`/health` répond après le chargement des banques) mais non publiée sur un registre."),
   ("Suivi", "MLflow (SQLite) : 27 exécutions journalisées par `scripts/log_mlflow.py`."),
   ("Reproductibilité", "`docs/REPRODUCIBILITE.md` ; un clone propre du dépôt passe les 22 tests."),
 ))
@@ -139,7 +141,6 @@ Le seuil source donne #N.van_fpr de fausses alarmes malgré un AUROC de #N.van_a
 
 *Lecture.* B2a modifie peu le taux de fausses alarmes (#N.b2a_dfpr point) mais augmente la détection (#N.b2a_dtpr) et l'AUROC (#N.b2a_dauroc) : il répare le classement là où il est abîmé. L'alignement par instance, sans aucune photo cible, ramène le FPR du seuil source de #N.van_fpr à #N.inst_src.
 
-#figure(t-cat, caption: figure-caption([Par catégorie : AUROC / FPR / TPR.]))
 
 == 6.2. Combien de photos normales faut-il ? (QR3 et QR4)
 
@@ -149,10 +150,8 @@ Le taux mesuré suit la courbe théorique $(n+1-k)/(n+1)$ : B3 tient sa garantie
 
 == 6.3. Ablations obligatoires
 
-#figure(t-layers, caption: figure-caption([Ablation des couches (coreset 25 %).]))
-#figure(t-coreset, caption: figure-caption([Ablation de la taille du coreset, avec et sans B1.]))
 
-La couche 3 seule est meilleure que la couche 2 seule ; l'utilisation des deux reste la meilleure option. Un coreset de 1 % coûte de la précision (AUROC 0,979 contre 0,994 à 25 %) ; B1 la restitue à mémoire égale (1,000), mais sur des familles de décalage identiques à celles de l'augmentation, donc de façon optimiste (§ 6.5).
+Les tableaux des ablations (couches, taille du coreset avec et sans B1) sont en annexe C. La couche 3 seule est meilleure que la couche 2 seule ; l'utilisation des deux reste la meilleure option. Un coreset de 1 % coûte de la précision (AUROC 0,979 contre 0,994 à 25 %) ; B1 la restitue à mémoire égale (1,000), mais sur des familles de décalage identiques à celles de l'augmentation, donc de façon optimiste (§ 6.5).
 
 == 6.4. Un biais d'ajustement dans l'échantillon
 
@@ -164,10 +163,8 @@ CORAL passe de #N.ins_coral à #N.ins_coral_h, et B2b de #N.ins_b2b à #N.ins_b2
 
 == 6.5. B1 : une famille d'augmentation à la fois
 
-#figure(t-b1fam, caption: figure-caption([FPR au seuil source selon la famille utilisée pour construire la banque (lignes) et la famille du test (colonnes), sévérité 3, 2 graines.]))
-#figure(image("figures/b1family.png", width: 70%), caption: figure-caption([Même résultat en carte de chaleur.]))
 
-Le gain de B1 se concentre sur les familles vues à l'entraînement (diagonale : #N.b1fam_diag) et s'atténue sur les familles non vues (hors diagonale : #N.b1fam_off, contre #N.b1fam_plain pour la banque simple). B1 est donc proche d'un oracle sur les familles vues et ne généralise pas à des familles absentes de l'augmentation.
+Le tableau de la famille d'augmentation contre la famille de test est en annexe C. Le gain de B1 se concentre sur les familles vues à l'entraînement (diagonale : #N.b1fam_diag) et s'atténue sur les familles non vues (hors diagonale : #N.b1fam_off, contre #N.b1fam_plain pour la banque simple). B1 est donc proche d'un oracle sur les familles vues et ne généralise pas à des familles absentes de l'augmentation.
 
 = 7. Autres modèles et méthodes
 
@@ -175,18 +172,23 @@ Le gain de B1 se concentre sur les familles vues à l'entraînement (diagonale :
 
 == 7.1. PaDiM et Reverse Distillation
 
-PaDiM, moins précis que PatchCore (AUROC 0,926 contre 0,998 dans ces conditions), présente le même défaut de calibration (29 % de fausses alarmes au seuil source) ; B3 le ramène à 9 %, au prix d'une détection plus faible (80 %). Reverse Distillation (modèle appris, 100 époques par catégorie, AUROC propre de 1,000) est plus robuste aux décalages de gamma, luminosité, contraste et température de couleur, mais s'effondre sous l'ombrage directionnel (92 % de fausses alarmes au seuil source) ; B3 le répare, avec un taux plus variable d'une catégorie à l'autre. L'échec du seuil n'est donc pas propre aux modèles à banque mémoire, mais son ampleur dépend du modèle et de la famille. Reverse Distillation n'a pas été réglé.
+PaDiM, moins précis que PatchCore (AUROC 0,926 contre 0,998 dans ces conditions), présente le même défaut de calibration (29 % de fausses alarmes au seuil source) ; B3 le ramène à 9 %, au prix d'une détection plus faible (80 %). Reverse Distillation (modèle appris, 100 époques par catégorie, AUROC propre de 1,000) est plus robuste aux décalages de gamma, luminosité, contraste et température de couleur, mais s'effondre sous l'ombrage directionnel (92 % de fausses alarmes au seuil source) ; B3 le répare, avec un taux plus variable d'une catégorie à l'autre. L'échec du seuil n'est donc pas propre aux modèles à banque mémoire, mais son ampleur dépend du modèle et de la famille. Une étude de sensibilité sur le nombre d'époques (30, 100, 200) ne change pas ces conclusions (Tableau suivant) : l'effondrement sous l'ombrage (92 à 100 % de fausses alarmes) subsiste, et le FPR après B3 reste entre 9 % et 15 %. Les autres hyperparamètres (taux d'apprentissage, couches) n'ont pas été explorés.
+
+#figure(t-rdsens, caption: figure-caption([Reverse Distillation : sensibilité au nombre d'époques (moyennes sur les trois catégories).]))
 
 == 7.2. Adaptateur appris (B4 du sujet)
 
 #figure(t-adapter, caption: figure-caption([Adaptateur résiduel contrastif : ablation de la taille et de la profondeur (seed 0).]))
-#figure(image("figures/adapter.png", width: 70%), caption: figure-caption([Fausses alarmes avec et sans adaptateur.]))
 
-L'adaptateur de rang plein ramène le FPR au seuil source de 36 % à 13 % et celui de rang 256 à 22 % ; le rang 64 n'apporte rien (41 %). En revanche l'AUROC ne s'améliore pas (0,996 à 0,997 contre 0,998 sans adaptateur) et la détection avec B3 baisse pour le rang plein (94 % contre 98 %). L'adaptateur déplace donc surtout le seuil, pas le classement ; B3 reste plus efficace et plus simple. Résultat sur une seule graine, sans intervalle de confiance.
+Le graphique correspondant est en annexe C. L'adaptateur de rang plein ramène le FPR au seuil source de 36 % à 13 % et celui de rang 256 à 22 % ; le rang 64 n'apporte rien (41 %). En revanche l'AUROC ne s'améliore pas (0,996 à 0,997 contre 0,998 sans adaptateur) et la détection avec B3 baisse pour le rang plein (94 % contre 98 %). L'adaptateur déplace donc surtout le seuil, pas le classement ; B3 reste plus efficace et plus simple. Résultat sur une seule graine, sans intervalle de confiance.
 
 == 7.3. Adaptation au test inspirée de RoDA
 
-L'adaptation affine au test ramène le taux de fausses alarmes au seuil source à 12 %, contre 32 % pour B2a et 36 % sans correction, avec une détection quasi complète. *Limite* : c'est une version simplifiée, sur une graine et la sévérité 3 ; ce n'est pas une reproduction fidèle de RoDA, et la comparaison ne permet pas de conclure sur la méthode publiée.
+Deux comparaisons avec RoDA (Liao et al., arXiv 2503.14910) sont rapportées. La première, simplifiée, adapte une transformation affine par canal des caractéristiques figées. La seconde, plus proche du papier, adapte les paramètres affines des couches de normalisation (BatchNorm) *à l'intérieur* du réseau en minimisant une distance de Sinkhorn entre les patchs cibles et la banque mémoire (k = 10 photos, 30 pas d'Adam, hyperparamètres fixés a priori et jamais réglés sur le test).
+
+#figure(t-roda, caption: figure-caption([Comparaison avec des méthodes d'adaptation au test (mêmes conditions pour toutes les lignes).]))
+
+L'adaptation des BatchNorm ramène le FPR au seuil source de 36 % à 20 %, et à moins de 7 % pour le gamma, la luminosité, le contraste et la température de couleur, mais elle ne répare pas l'ombrage directionnel (84 % de fausses alarmes), que B3 ou B2a corrigent. *Limites* : le papier adapte sur 20 % du jeu de test décalé alors que nous n'utilisons que 10 photos ; ses hyperparamètres ne sont pas publiés ; notre PatchCore omet l'agrégation 3×3. Il s'agit donc d'une réimplémentation fidèle dans l'esprit mais non vérifiée contre les chiffres du papier ; une graine, sévérité 3.
 
 = 8. Limites et robustesse
 
@@ -200,40 +202,44 @@ Sur vial, les sur- et sous-expositions donnent 80 à 100 % de fausses alarmes au
 == 8.2. Perturbations non photométriques
 
 #figure(image("figures/limits.png", width: 78%), caption: figure-caption([AUROC et TPR sous flou, perspective et rotation.]))
-#figure(t-lim, caption: figure-caption([Perturbations géométriques et de netteté (3 catégories, sévérités 2 à 4).]))
 
-Le flou ne dégrade pas le classement mais fait monter les fausses alarmes du seuil source ; B3 les corrige. La rotation et la perspective détruisent le classement (AUROC de 0,82 pour la rotation) ; B3 ramène les fausses alarmes à la cible mais au prix de la détection, et B2a ne répare pas le classement. La prédiction du sujet est confirmée. Les anomalies logiques (MVTec LOCO) n'ont pas été testées.
+Le flou ne dégrade pas le classement mais fait monter les fausses alarmes du seuil source ; B3 les corrige. La rotation et la perspective détruisent le classement (AUROC de 0,82 pour la rotation) ; B3 ramène les fausses alarmes à la cible mais au prix de la détection, et B2a ne répare pas le classement. La prédiction du sujet est confirmée. Les anomalies logiques sont étudiées au § 8.5.
 
 == 8.3. Contamination de la calibration
 
-#figure(image("figures/contamination.png", width: 62%), caption: figure-caption([Défauts détectés en fonction du nombre de photos défectueuses dans la calibration.]))
-#figure(t-con10, caption: figure-caption([Calibration de k = 10 photos.]))
-#figure(t-con50, caption: figure-caption([Calibration de k = 50 photos.]))
 
 À k = 10, le seuil est le score maximum : une seule photo défectueuse dans la calibration fait chuter la détection (de 91 % à 52 %). La falaise apparaît dès que le nombre de photos défectueuses dépasse $n - k$ (pour n = 50, au-delà de 4). En production, la calibration doit être contrôlée par un opérateur.
 
 == 8.4. Métriques au pixel
 
-#figure(t-pix, caption: figure-caption([Cartes de distances 16×16 sur-échantillonnées à 256 ; AU-PRO jusqu'à un FPR de 0,3.]))
 
 Seul l'ombrage directionnel détériore la localisation (AU-PRO de 0,923 à 0,768) ; B2a en récupère l'essentiel. Les autres familles ont peu d'effet au pixel.
+
+== 8.5. Généralité : VisA et anomalies logiques (MVTec LOCO)
+
+Le sujet prévoit VisA (facultatif) et nomme les anomalies logiques parmi les limites attendues (QR6). Nous avons appliqué le même protocole à 4 catégories de VisA (candle, capsules, macaroni1, pcb1) et à 3 catégories de MVTec LOCO (breakfast_box, juice_bottle, pushpins), avec 2 graines, 5 familles de décalage à la sévérité 3, k = 10 et au plus 300 images normales d'entraînement par catégorie. Les anomalies de LOCO sont séparées en *structurelles* (objet abîmé) et *logiques* (mauvais nombre ou mauvaise disposition d'objets valides).
+
+#figure(t-gen, caption: figure-caption([VisA et MVTec LOCO : moyennes sur les 5 familles de décalage (« propre » : sans décalage).]))
+#figure(t-loco, caption: figure-caption([MVTec LOCO : AUROC séparé pour les anomalies logiques et structurelles.]))
+
+Le constat sur le seuil se reproduit : au seuil source, 13 à 56 % de fausses alarmes sous décalage selon la catégorie, et B3 les ramène à 3–12 %. En revanche, notre PatchCore (résolution 256, sans agrégation 3×3) classe ces jeux bien moins bien que MVTec AD (AUROC propre de 0,68 à 0,88) ; la détection après B3 est donc faible (10 à 56 %) : un seuil bien calibré ne peut pas compenser un classement médiocre. B2a apporte un gain d'AUROC visible seulement pour juice_bottle (0,74 → 0,79) et candle (0,81 → 0,82), nul ailleurs. Pour les anomalies logiques, l'AUROC n'est pas systématiquement inférieur à celui des anomalies structurelles (breakfast_box : 0,71 contre 0,80 ; juice_bottle et pushpins : écarts faibles et de signes opposés). Ce résultat ne prouve pas que PatchCore sait détecter les anomalies logiques : avec un classement aussi faible, les deux types sont mal détectés. Aucune de ces catégories n'a été réglée spécifiquement.
 
 = 9. Contrôles complémentaires
 
 == 9.1. Les défauts sont-ils effacés ? (contrôle négatif)
 
-Un alignement de moyenne trop agressif pourrait « normaliser » un défaut de couleur. Nous avons testé des défauts synthétiques de décoloration ; le tableau compare l'AUROC avec et sans alignement (la dernière colonne de chaque variante donne la plus grande baisse parmi les décalages).
+Un alignement de moyenne trop agressif pourrait « normaliser » un défaut de couleur. Nous avons testé des défauts synthétiques de décoloration ; le tableau compare l'AUROC avec et sans alignement (tableau en annexe C). Résultat : B2a ne réduit jamais l'AUROC (écart pire cas de 0,0 point) et la détection avec B3 reste de 87 à 100 % ; B2b peut effacer une partie d'un défaut de couleur (leather / color : −4,8 points d'AUROC dans le pire cas), ce qui est cohérent avec son ajustement des écarts-types.
 
-#figure(t-neg, caption: figure-caption([AUROC avec et sans alignement, par type de défaut ; « pire écart » : la plus grande baisse parmi les décalages.]))
 
 == 9.2. Alarme de dérive
 
-#figure(image("figures/drift.png", width: 62%), caption: figure-caption([Dérive des statistiques de canal et fausses alarmes au seuil source.]))
-#figure(t-alarm, caption: figure-caption([Règles d'alarme de dérive : conditions nocives détectées et conditions inoffensives épargnées.]))
+Peut-on détecter automatiquement qu'un décalage est nocif ? Nous testons deux règles fondées sur la dérive des statistiques de canal par rapport au bruit nul (tableau en annexe C). La règle A détecte 11/11, 6/6 et 17/21 des conditions nocives mais n'épargne que 3/14, 12/19 et 4/4 des conditions inoffensives ; la règle B détecte toutes les conditions nocives mais n'épargne presque aucune condition inoffensive (0/14, 1/19, 0/4) : elle revient à alerter presque tout le temps. L'AUROC de la dérive comme prédicteur de nuisance est de 0,92 à 1,00 selon la catégorie : la dérive est un bon signal de classement, mais aucun des deux seuils d'alerte testés n'est satisfaisant seul.
+
 
 == 9.3. Recadrage de l'objet (B5)
 
-#figure(t-b5, caption: figure-caption([Effet du recadrage sur l'AUROC et la surface conservée.]))
+Le recadrage automatique de l'objet, qui conserve 83 à 96 % de la surface, n'améliore pas l'AUROC de façon systématique : can reste au hasard (0,47 à 0,49) et vial varie de −2 à +2,5 points selon la taille. La résolution 512 n'aide pas non plus (tableau en annexe C).
+
 
 = 10. Discussion et limites honnêtes
 
@@ -245,11 +251,11 @@ Un alignement de moyenne trop agressif pourrait « normaliser » un défaut de c
 ])
 
 *Ce qui n'a pas été fait ou reste fragile.*
-- L'image Docker n'a pas été construite (disque saturé) ; les fichiers existent et la CI exécute les tests.
+- L'image Docker a été construite et testée (Podman, stockage sur un disque secondaire) : `/health` répond. Elle n'est pas publiée sur un registre.
 - Les intervalles de confiance excluent la variance entre graines ; nous rapportons l'écart-type entre graines séparément.
 - Le bénéfice de B2 sur l'éclairage réel de MVTec AD 2 n'est pas démontré.
-- La comparaison avec RoDA est simplifiée (§ 7.3).
-- VisA et les anomalies logiques (MVTec LOCO) n'ont pas été testés.
+- La comparaison avec RoDA est une réimplémentation non vérifiée contre les chiffres du papier (§ 7.3).
+- VisA et MVTec LOCO ont été testés sur peu de catégories (4 et 3), avec 2 graines et au plus 300 images d'entraînement par catégorie ; le classement de notre PatchCore y reste médiocre.
 - Les latences CPU ont été mesurées sur une machine chargée.
 - La reproduction par une équipe tierce (jalon GO/NO-GO 3) n'a pas été faite.
 - Les défauts de test de MVTec AD ne sont pas appariés en couleur avec les décalages ; un test à défauts de couleur appariée n'a pas été construit.
@@ -257,6 +263,29 @@ Un alignement de moyenne trop agressif pourrait « normaliser » un défaut de c
 = 11. Conclusion
 
 Un modèle d'anomalies à banque mémoire garde un bon classement sous changement d'éclairage, mais son seuil fixe est invalide. Un seuil conforme recalculé sur dix photos normales du nouvel éclairage suffit à restaurer le taux de fausses alarmes visé, sans réentraînement. L'alignement de statistiques améliore la détection quand les scores sont abîmés, à condition de ne pas réutiliser les photos d'ajustement pour le seuil. Les perturbations géométriques restent hors de portée de ces méthodes.
+
+#pagebreak()
+= Annexe C. Tableaux et figures détaillés
+
+Les tableaux ci-dessous détaillent les résultats résumés dans le texte (§ 6 à 9).
+
+#figure(t-cat, caption: figure-caption([Par catégorie : AUROC / FPR / TPR.]))
+#figure(t-b1fam, caption: figure-caption([FPR au seuil source selon la famille utilisée pour construire la banque (lignes) et la famille du test (colonnes), sévérité 3, 2 graines.]))
+#figure(t-lim, caption: figure-caption([Perturbations géométriques et de netteté (3 catégories, sévérités 2 à 4).]))
+#figure(t-con10, caption: figure-caption([Calibration de k = 10 photos.]))
+#figure(t-con50, caption: figure-caption([Calibration de k = 50 photos.]))
+#figure(t-pix, caption: figure-caption([Cartes de distances 16×16 sur-échantillonnées à 256 ; AU-PRO jusqu'à un FPR de 0,3.]))
+#figure(t-neg, caption: figure-caption([AUROC avec et sans alignement, par type de défaut ; « pire écart » : la plus grande baisse parmi les décalages.]))
+#figure(t-alarm, caption: figure-caption([Règles d'alarme de dérive : conditions nocives détectées et conditions inoffensives épargnées.]))
+#figure(t-b5, caption: figure-caption([Effet du recadrage sur l'AUROC et la surface conservée.]))
+#figure(image("figures/drift.png", width: 62%), caption: figure-caption([Dérive des statistiques de canal et fausses alarmes au seuil source.]))
+#figure(image("figures/contamination.png", width: 62%), caption: figure-caption([Défauts détectés en fonction du nombre de photos défectueuses dans la calibration.]))
+
+
+#figure(t-layers, caption: figure-caption([Ablation des couches (coreset 25 %).]))
+#figure(t-coreset, caption: figure-caption([Ablation de la taille du coreset, avec et sans B1.]))
+#figure(image("figures/b1family.png", width: 70%), caption: figure-caption([Même résultat en carte de chaleur.]))
+#figure(image("figures/adapter.png", width: 70%), caption: figure-caption([Fausses alarmes avec et sans adaptateur.]))
 
 = Annexe A. Dépôt et reproduction
 

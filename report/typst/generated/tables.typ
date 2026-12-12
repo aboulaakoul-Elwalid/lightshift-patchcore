@@ -146,3 +146,32 @@
 ("rang plein (1 536)", "0,999", "0,996", "13 %", "9 %", "94 %",),
 ("rang 256, 2 couches", "0,999", "0,997", "26 %", "10 %", "94 %",),
 ))
+
+#let t-rdsens = styled-table((3cm, 2.3cm, 2.3cm, 2.3cm, 2.3cm, 2.3cm, 2.3cm), ("Reverse Distillation", "AUROC propre", "AUROC décalé", "FPR seuil source", "FPR source (ombrage)", "FPR B3", "TPR B3",), (
+("30 époques", "1,000", "0,997", "27 %", "99 %", "9 %", "97 %",),
+("100 époques", "1,000", "0,994", "26 %", "92 %", "15 %", "97 %",),
+("200 époques", "1,000", "0,989", "26 %", "100 %", "11 %", "97 %",),
+))
+
+#let t-roda = styled-table((7.2cm, 2.3cm, 2.3cm, 2.3cm, 2.3cm), ("Méthode (mêmes conditions : 1 graine, sévérité 3, k = 10)", "AUROC", "FPR seuil source", "FPR B3", "TPR B3",), (
+("PatchCore, B3 seul", "0,998", "36 %", "12 %", "98 %",),
+("PatchCore + B2a + B3", "1,000", "32 %", "14 %", "99 %",),
+("adaptation affine simplifiée + B3", "1,000", "12 %", "13 %", "100 %",),
+("RoDA-BN : adaptation des BatchNorm + Sinkhorn + B3", "0,996", "20 %", "15 %", "99 %",),
+))
+
+#let t-gen = styled-table((3.6cm, 1.8cm, 1.8cm, 1.8cm, 1.8cm, 1.8cm, 1.8cm, 1.8cm), ("Jeu / catégorie", "AUROC propre", "AUROC décalé", "FPR seuil source", "FPR B3", "TPR B3", "AUROC B2a", "TPR B2a+B3",), (
+("loco / breakfast_box", "0,76", "0,76", "16 %", "11 %", "54 %", "0,76", "54 %",),
+("loco / juice_bottle", "0,87", "0,74", "52 %", "12 %", "51 %", "0,79", "56 %",),
+("loco / pushpins", "0,81", "0,79", "56 %", "9 %", "51 %", "0,81", "55 %",),
+("visa / candle", "0,88", "0,81", "41 %", "11 %", "39 %", "0,82", "41 %",),
+("visa / capsules", "0,77", "0,79", "13 %", "3 %", "40 %", "0,79", "42 %",),
+("visa / macaroni1", "0,68", "0,64", "19 %", "4 %", "10 %", "0,67", "11 %",),
+("visa / pcb1", "0,85", "0,82", "21 %", "8 %", "41 %", "0,83", "42 %",),
+))
+
+#let t-loco = styled-table((3cm, 2.7cm, 2.7cm, 2.7cm, 2.7cm), ("Catégorie MVTec LOCO", "AUROC logique, propre", "AUROC structurel, propre", "AUROC logique, décalé", "AUROC structurel, décalé",), (
+("breakfast_box", "0,711", "0,801", "0,712", "0,800",),
+("juice_bottle", "0,870", "0,875", "0,735", "0,744",),
+("pushpins", "0,806", "0,808", "0,833", "0,746",),
+))

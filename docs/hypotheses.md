@@ -148,3 +148,10 @@ B1 gives no coverage guarantee; B3 on top gives 9.6%. The "seen" arm uses the sa
 - **B1 une famille à la fois (results/b1family/):** chaque banque n'aide que sur sa propre famille de décalage (ombrage : 99 % → 21 % de fausses alarmes seulement avec la banque « shading »). Pas de généralisation hors famille.
 - **Adaptateur appris B4 du sujet (results/b4adapter/), 1 graine:** rang plein 36 % → 13 % de fausses alarmes au seuil source, mais AUROC non amélioré (0,996 contre 0,998) et détection B3 plus faible (94 %).
 - **Variance entre graines:** écart-type du FPR au seuil source de 5 points (3 graines) ; non inclus dans les IC bootstrap.
+
+### Compléments (2026-12-13)
+- **Docker:** image construite avec Podman (stockage sur disque secondaire), 2,4 Go, `/health` OK. Non publiée sur un registre.
+- **VisA / MVTec LOCO (scripts/generality.py ; results/generality/), 2 graines, ≤ 300 images normales :** B3 réduit les fausses alarmes de 13–56 % à 3–12 % ; l'AUROC propre de notre PatchCore y est de 0,68–0,88 donc la détection après B3 est faible (10–56 %). Anomalies logiques : AUROC non systématiquement inférieur aux structurelles (breakfast_box 0,71 contre 0,80). B2a : gain visible seulement sur juice_bottle et candle.
+- **Reverse Distillation, sensibilité aux époques (30/100/200):** l'effondrement sous ombrage (92–100 %) persiste ; FPR après B3 9–15 %.
+- **RoDA-BN (scripts/roda_bn.py ; results/roda/), 1 graine :** adaptation des BatchNorm + Sinkhorn : FPR au seuil source 36 % → 20 %, mais 84 % sous ombrage. Non vérifié contre les chiffres du papier.
+- **Non fait :** reproduction par une équipe tierce (GO/NO-GO 3), test à défauts de couleur appariée, bénéfice de B2 sur éclairage réel AD 2.

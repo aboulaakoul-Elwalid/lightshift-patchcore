@@ -20,3 +20,6 @@ Entrées datées, dans l'ordre. Les décisions et corrections sont conservées, 
 | 2026-12-10 | Rapport au format article (`results/report/article-lightshift-patchcore.pdf`), Docker, CI, MLflow, `/health` `/metrics` | livrables logiciels et écrits |
 
 Les entrées suivantes (grille complète, limites QR6, métriques pixel, second modèle appris) sont complétées par `docs/hypotheses.md`.
+
+| 2026-12-12 | Rapport PDF Typst (style ENSA), B1 une famille, adaptateur B4 | voir `results/report/rapport-lightshift-patchcore-fr.pdf` |
+| 2026-12-13 | Image Docker (Podman), VisA, MVTec LOCO, RoDA-BN, sensibilité de Reverse Distillation | voir `docs/hypotheses.md` |

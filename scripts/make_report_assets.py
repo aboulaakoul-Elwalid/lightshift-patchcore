@@ -188,6 +188,45 @@ if ad is not None:
         rows.append([lab[v], fm(c.auroc.mean()), fm(x.auroc.mean()), pc(x.fpr_src.mean()), pc(x.fpr_b3.mean()), pc(x.tpr_b3.mean())])
     tabs.append(table("t-adapter", ["3.8cm"] + ["2.4cm"] * 5, ["Adaptateur résiduel (B4)", "AUROC propre", "AUROC décalé", "FPR seuil source", "FPR B3", "TPR B3"], rows))
 
+
+# ---- RD sensitivity, RoDA-BN, generality (optional files)
+rdp = {e: R / f"rd/rows_e{e}.csv" for e in (30, 200)}
+if all(f.exists() for f in rdp.values()):
+    rows = []
+    for e, d in ((30, pd.read_csv(rdp[30])), (100, rd), (200, pd.read_csv(rdp[200]))):
+        c, x = d[d["shift"] == "clean"], d[d["shift"] != "clean"]
+        sh = d[d["shift"] == "shading-s3"]
+        rows.append([f"{e} époques", fm(c.auroc.mean()), fm(x.auroc.mean()), pc(x.fpr_src.mean()), pc(sh.fpr_src.mean()), pc(x.fpr_b3.mean()), pc(x.tpr_b3.mean())])
+    tabs.append(table("t-rdsens", ["3cm"] + ["2.3cm"] * 6, ["Reverse Distillation", "AUROC propre", "AUROC décalé", "FPR seuil source", "FPR source (ombrage)", "FPR B3", "TPR B3"], rows))
+rb = R / "roda/rows.csv"
+if rb.exists():
+    x = pd.read_csv(rb)
+    x = x[x["shift"] != "clean"]
+    s = tt[tt["shift"] != "clean"]
+    rows = [[lab, fm(y.auroc.mean()), pc(y.fpr_src.mean()), pc(y.fpr_b3.mean()), pc(y.tpr_b3.mean())] for lab, y in
+            (("PatchCore, B3 seul", s[s.variant == "none"]), ("PatchCore + B2a + B3", s[s.variant == "b2a"]),
+             ("adaptation affine simplifiée + B3", s[s.variant == "tta"]), ("RoDA-BN : adaptation des BatchNorm + Sinkhorn + B3", x))]
+    tabs.append(table("t-roda", ["7.2cm"] + ["2.3cm"] * 4, ["Méthode (mêmes conditions : 1 graine, sévérité 3, k = 10)", "AUROC", "FPR seuil source", "FPR B3", "TPR B3"], rows))
+gp = sorted((R / "generality").glob("rows_*.csv"))
+if gp:
+    gd = pd.concat([pd.read_csv(f) for f in gp])
+    rows = []
+    for (dsn, cat), x in gd.groupby(["ds", "cat"]):
+        c, sft = x[x["shift"] == "clean"], x[x["shift"] != "clean"]
+        a = sft[sft.variant == "none"]
+        rows.append([f"{dsn} / {cat}", fm(c[c.variant == "none"].auroc.mean(), 2), fm(a.auroc.mean(), 2), pc(a.fpr_src.mean()), pc(a.fpr_b3.mean()), pc(a.tpr_b3.mean()),
+                     fm(sft[sft.variant == "b2a"].auroc.mean(), 2), pc(sft[sft.variant == "b2a"].tpr_b3.mean())])
+    tabs.append(table("t-gen", ["3.6cm"] + ["1.8cm"] * 7, ["Jeu / catégorie", "AUROC propre", "AUROC décalé", "FPR seuil source", "FPR B3", "TPR B3", "AUROC B2a", "TPR B2a+B3"], rows))
+    if "auroc_logical" in gd:
+        rows = []
+        for cat, x in gd[gd.ds == "loco"].groupby("cat"):
+            r = [cat]
+            for lab in ("clean", "shift"):
+                y = x[(x["shift"] == "clean")] if lab == "clean" else x[x["shift"] != "clean"]
+                y = y[y.variant == "none"]
+                r += [fm(y.auroc_logical.mean()), fm(y.auroc_structural.mean())]
+            rows.append(r)
+        tabs.append(table("t-loco", ["3cm"] + ["2.7cm"] * 4, ["Catégorie MVTec LOCO", "AUROC logique, propre", "AUROC structurel, propre", "AUROC logique, décalé", "AUROC structurel, décalé"], rows))
 (GEN / "tables.typ").write_text("#import \"../ensa_style.typ\": *\n" + "\n".join(tabs), encoding="utf-8")
 
 # ---------------------------------------------------------------- figures

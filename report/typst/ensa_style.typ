@@ -150,12 +150,12 @@
 
 #let figure-caption(body) = text(size: 9.5pt, style: "italic", fill: ensa-gray)[#body]
 
-#let styled-table(cols, header, rows, ..args) = table(
+#let styled-table(cols, header, rows, text-cols: false, ..args) = table(
   columns: cols,
   inset: 4.5pt,
   stroke: 0.5pt + ensa-border,
   fill: (_, row) => if row == 0 { ensa-soft-blue } else if calc.odd(row) { white } else { rgb("#fafbfd") },
-  align: (x, _) => if x == 0 { left } else { right },
+  align: (x, _) => if text-cols or x == 0 { left } else { right },
   ..args,
   ..header.map(h => text(weight: "bold", size: 8.6pt, fill: ensa-blue)[#h]),
   ..rows.flatten().map(c => text(size: 8.6pt)[#c]),

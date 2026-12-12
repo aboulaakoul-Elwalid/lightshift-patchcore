@@ -27,7 +27,9 @@ from lightshift.shift import SHIFT_FAMILIES, shifted_pil  # noqa: E402
 OUT = q.REPO / "results" / "rd"
 OUT.mkdir(exist_ok=True)
 DEV = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-EPOCHS, BS, K, DRAWS, ALPHA = 100, 16, 10, 5, 0.1
+import os
+MICRO = int(os.environ.get("RD_MICRO", 16))
+EPOCHS, BS, K, DRAWS, ALPHA = int(os.environ.get("RD_EPOCHS", 100)), 16, 10, 5, 0.1
 TF = T.Compose([T.Resize((256, 256)), T.ToTensor(), T.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])])
 
 
@@ -62,13 +64,15 @@ def train(x):
         perm = torch.randperm(len(x))
         tot = 0.0
         for i in range(0, len(x), BS):
-            xb = x[perm[i:i + BS]].to(DEV)
-            enc, dec = m(xb)
-            loss = loss_fn(enc, dec)
+            idx = perm[i:i + BS]
             opt.zero_grad()
-            loss.backward()
+            for j in range(0, len(idx), MICRO):  # gradient accumulation: same effective batch with less GPU memory
+                xb = x[idx[j:j + MICRO]].to(DEV)
+                enc, dec = m(xb)
+                loss = loss_fn(enc, dec) * len(xb) / len(idx)
+                loss.backward()
+                tot += float(loss)
             opt.step()
-            tot += float(loss)
         if ep % 20 == 0 or ep == EPOCHS - 1:
             print(f"  epoch {ep} loss {tot:.4f} ({time.time() - t0:.0f}s)", flush=True)
     return m
@@ -92,7 +96,7 @@ def main():
                              "fpr_src": float(np.mean(sg > thr_src)), "tpr_src": float(np.mean(sb > thr_src)),
                              "fpr_b3": float(np.mean(sg > thr)), "tpr_b3": float(np.mean(sb > thr))})
             print(cat, key, "done", flush=True)
-    with (OUT / "rows.csv").open("w", newline="") as f:
+    with (OUT / ("rows.csv" if EPOCHS == 100 else f"rows_e{EPOCHS}.csv")).open("w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)

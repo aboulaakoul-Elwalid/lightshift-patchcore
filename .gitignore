@@ -28,6 +28,10 @@ results/*
 !results/insample/
 !results/rd/
 !results/grid/
+!results/generality/
+!results/roda/
+!results/b1family/
+!results/b4adapter/
 results/grid/*.pkl
 results/report/lightshift-project-report.html
 mlflow.db
