@@ -28,6 +28,7 @@ results/*
 !results/insample/
 !results/rd/
 !results/grid/
+!results/repro/
 !results/generality/
 !results/roda/
 !results/b1family/

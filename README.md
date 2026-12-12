@@ -23,7 +23,8 @@ PatchCore rendu fiable face aux changements d'éclairage, **sans réentraînemen
 5. Les vrais éclairages de MVTec AD 2 (sur-exposé / sous-exposé) cassent aussi le seuil fixe (vial : 80 à 100 % de fausses alarmes) et B3 le répare comme prévu ;
    le bénéfice de B2 sur l'éclairage réel n'est **pas démontré** (trop peu de photos de calibration par condition). Voir le rapport, partie D.
 
-Les points ouverts sont listés honnêtement dans la partie F du rapport (B4, B5, contrôle négatif de décoloration, davantage de catégories).
+Chaque chiffre est rattaché à un script, une implémentation (anomalib, pilote ou pipeline maison) et un commit dans `docs/TRACABILITE.md`. Aucun score officiel MVTec AD 2 n'existe : le paquet de soumission est conforme au vérificateur (format), pas évalué.
+La reproduction par une équipe paire (GO/NO-GO 3) n'est pas faite ; voir `docs/FICHE_REPRODUCTION.md`. Les points ouverts sont listés dans le rapport (§ 10).
 
 ## Démarrage rapide (toute machine)
 
@@ -55,14 +56,16 @@ Données : MVTec AD dans `/mnt/data-ssd/mvtec_ad_full`, MVTec AD 2 dans `/mnt/da
 | limites : flou, perspective, rotation | `scripts/qr6_limits.py` | `results/limits/` |
 | métriques au pixel (AUROC, AU-PRO) | `scripts/pixel_shift.py` | `results/pixel/` |
 | biais « dans l'échantillon » (CORAL, B2b) | `scripts/insample_check.py` | `results/insample/` |
-| autres modèles : PaDiM, Reverse Distillation, adaptation inspirée de RoDA | `scripts/b4_padim.py`, `scripts/b4_rd.py`, `scripts/baseline_tta.py` | `results/b4/`, `results/rd/`, `results/tta/` |
+| B4a autres modèles : PaDiM, Reverse Distillation ; adaptation inspirée de RoDA | `scripts/b4_padim.py`, `scripts/b4_rd.py`, `scripts/baseline_tta.py` | `results/b4/`, `results/rd/`, `results/tta/` |
 | contrôles : défauts effacés ? alarme de dérive, recadrage B5 | `scripts/negctl.py`, `scripts/drift_alarm.py`, `scripts/b5_crop.py` | `results/negctl/`, … |
 | suivi MLflow | `scripts/log_mlflow.py` (`pip install -e ".[mlops]"`) | `mlflow.db` |
 | rapport PDF livrable (Typst, français) | `scripts/make_report_assets.py` puis `typst compile report/typst/main.typ` | `results/report/rapport-lightshift-patchcore-fr.pdf` |
 | généralité : VisA et MVTec LOCO (anomalies logiques) | `scripts/generality.py` | `results/generality/` |
 | RoDA-BN (adaptation des BatchNorm, Sinkhorn) | `scripts/roda_bn.py` | `results/roda/` |
-| B1 une famille à la fois ; adaptateur appris B4 | `scripts/b1_family.py`, `scripts/b4_adapter.py` | `results/b1family/`, `results/b4adapter/` |
+| B1 une famille à la fois ; B4b adaptateur appris | `scripts/b1_family.py`, `scripts/b4_adapter.py` | `results/b1family/`, `results/b4adapter/` |
 | premier pilote (conservé pour mémoire) | `scripts/pilot_shift_eval.py` | `results/pilot/` |
+| traçabilité (script, implémentation, version) | `scripts/make_traceability.py` | `docs/TRACABILITE.md` |
+| contrôle de reproduction (tierce équipe) | `scripts/repro_check.py` | `results/repro/` |
 | soumission MVTec AD 2 | `scripts/build_submission.py` | `results/mad2_submission/` |
 
 ## Organisation
@@ -74,7 +77,7 @@ scripts/         scripts d'expériences et de construction du rapport (ci-dessus
 app/             démo : FastAPI (/health, /metrics, /api/*) + une page HTML en français ; banks/ et static/calib générés par export_banks.py
 Dockerfile, docker-compose.yml, .github/workflows/ci.yml   conteneur (API, tableau de bord, MLflow) et intégration continue
                  construction testée : `podman build -t lightshift-patchcore:0.4 --from docker.io/library/python:3.11-slim .` puis `podman run -p 8021:8021 lightshift-patchcore:0.4` (démarrage ≈ 40 s)
-docs/            hypotheses.md (QR1-QR6 + amendements datés), revue_litterature.md, donnees.md, protocole.md, journal.md, REPRODUCIBILITE.md, repro-gate.md
+docs/            TRACABILITE.md, FICHE_REPRODUCTION.md, hypotheses.md (QR1-QR6 + amendements datés), revue_litterature.md, donnees.md, protocole.md, journal.md, REPRODUCIBILITE.md, repro-gate.md
 receipts/        reçus de la validation de reproduction
 tests/           22 tests unitaires
 ```

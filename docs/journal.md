@@ -23,3 +23,4 @@ Les entrées suivantes (grille complète, limites QR6, métriques pixel, second 
 
 | 2026-12-12 | Rapport PDF Typst (style ENSA), B1 une famille, adaptateur B4 | voir `results/report/rapport-lightshift-patchcore-fr.pdf` |
 | 2026-12-13 | Image Docker (Podman), VisA, MVTec LOCO, RoDA-BN, sensibilité de Reverse Distillation | voir `docs/hypotheses.md` |
+| 2026-12-13 | Retour de l'encadrant : protocoles clarifiés (3 implémentations), traçabilité, statut AD 2, nomenclature B4a/B4b, fiche de reproduction | `docs/TRACABILITE.md`, `docs/protocole.md` |

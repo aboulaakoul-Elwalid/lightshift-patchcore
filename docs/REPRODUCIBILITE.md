@@ -43,7 +43,9 @@ docker compose up --build                                  # API :8021, tableau 
 `uv run python scripts/log_mlflow.py` enregistre un run par expérience (paramètres, métriques de `results/`) dans `./mlflow.db` ;
 `mlflow ui --backend-store-uri sqlite:///mlflow.db` pour les consulter. Nécessite `pip install -e ".[mlops]"`.
 
-## 6. Limites connues
+## 6. Contrôle de reproduction et limites connues
 
-Le Dockerfile n'a pas été construit sur la machine de développement (disque saturé) ; le CI (`.github/workflows/ci.yml`) exécute les tests unitaires.
+Une équipe paire peut suivre `docs/FICHE_REPRODUCTION.md` (clone, `pytest`, `scripts/repro_check.py` : attendu PASS). Les versions et la correspondance chiffre-script sont dans `docs/TRACABILITE.md`.
+
+L'image a été construite avec Podman (stockage sur un disque secondaire) et testée (`/health`) ; elle n'est pas publiée sur un registre. Le CI (`.github/workflows/ci.yml`) exécute les tests unitaires.
 Les temps de CPU ont été mesurés sur une machine partagée et chargée : seuls les rapports de latence sont fiables.

@@ -132,7 +132,7 @@ B1 gives no coverage guarantee; B3 on top gives 9.6%. The "seen" arm uses the sa
 ### Follow-up runs (2026-12-09)
 - **Negative control (scripts/negctl.py; results/negctl/)**: per real defect type, k=10, 10 draws, shifts none/colour_temp-3/brightness-3/shading-3. B2a never lowers AUROC (worst change 0.0); B2b loses up to 4.8 points on leather/color (shading-3), mean -0.2 points over all types; at k=25 worst -0.7. Not falsified (threshold 5 points). Low power (many cells at AUROC 1.0); the registered colour-matched construction was NOT built.
 - **Drift alarm (scripts/drift_alarm.py; results/drift_alarm/)** for issue #2: leather null mean 0.029 (same as hazelnut 0.030): the reviewer's 0.213 is not reproduced here. Drift ranks harm well (AUROC 0.94 / 1.00 / 0.92) but both a 3x-null-mean rule and a 95th-percentile rule flag most harmless shifts too. Partial; a harm-tied limit needs labelled shifts.
-- **B4 (scripts/b4_padim.py; src/lightshift/padim.py; results/b4/)**: PaDiM-style scorer on the same backbone. Source-threshold FPR 29% under shift (PatchCore ~40%), B3 gives 9.2%, B2a +1 point AUROC and +1.5 points TPR. Same backbone, so only the decision model varies. Trained second model NOT run.
+- **B4a, other models (scripts/b4_padim.py; src/lightshift/padim.py; results/b4/)**: PaDiM-style scorer on the same backbone. Source-threshold FPR 29% under shift (PatchCore ~40%), B3 gives 9.2%, B2a +1 point AUROC and +1.5 points TPR. Same backbone, so only the decision model varies. Trained second model NOT run.
 - **B5 (scripts/b5_crop.py; results/b5/)**: object crop and 512 px on AD 2 can and vial: no gain (can 0.47-0.49 everywhere; vial best at plain 256 px, 0.850). Object fills 83% (can) and 96% (vial) of the frame. Native-resolution tiling NOT tried.
 
 ### Full grid and sujet completion (2026-12-10)
@@ -142,11 +142,11 @@ B1 gives no coverage guarantee; B3 on top gives 9.6%. The "seen" arm uses the sa
 - **Pixel (scripts/pixel_shift.py; results/pixel/):** shading-3: AU-PRO 0.923 -> 0.768, pixel AUROC 0.989 -> 0.949; B2a recovers 0.849 / 0.976; other families ~ no effect.
 - **Literature comparison (scripts/baseline_tta.py; results/tta/):** a simplified, RoDA-inspired affine test-time adaptation (NOT a reproduction of arXiv 2503.14910): source-threshold FPR 12% vs 32% (B2a) vs 36% (none), TPR ~100%; one seed, severity 3.
 - **Different model (scripts/b4_rd.py; results/rd/):** Reverse Distillation trained per category (100 epochs); see results/rd/rows.csv and the report.
-- **Not done:** B1 one family at a time, the sujet's learned adapter B4 (1x1 residual conv with contrastive loss), VisA, MVTec LOCO logical anomalies, bootstrap over seeds, a fair RoDA reproduction, a second AD 2 category set beyond can/vial/sheet_metal.
+- **Not done:** B1 one family at a time, the sujet's learned adapter B4b (1x1 residual conv with contrastive loss; done 2026-12-12), VisA, MVTec LOCO logical anomalies, bootstrap over seeds, a fair RoDA reproduction, a second AD 2 category set beyond can/vial/sheet_metal.
 
 ### Compléments (2026-12-12)
 - **B1 une famille à la fois (results/b1family/):** chaque banque n'aide que sur sa propre famille de décalage (ombrage : 99 % → 21 % de fausses alarmes seulement avec la banque « shading »). Pas de généralisation hors famille.
-- **Adaptateur appris B4 du sujet (results/b4adapter/), 1 graine:** rang plein 36 % → 13 % de fausses alarmes au seuil source, mais AUROC non amélioré (0,996 contre 0,998) et détection B3 plus faible (94 %).
+- **Adaptateur appris B4b du sujet (results/b4adapter/), 1 graine:** rang plein 36 % → 13 % de fausses alarmes au seuil source, mais AUROC non amélioré (0,996 contre 0,998) et détection B3 plus faible (94 %).
 - **Variance entre graines:** écart-type du FPR au seuil source de 5 points (3 graines) ; non inclus dans les IC bootstrap.
 
 ### Compléments (2026-12-13)
@@ -155,3 +155,10 @@ B1 gives no coverage guarantee; B3 on top gives 9.6%. The "seen" arm uses the sa
 - **Reverse Distillation, sensibilité aux époques (30/100/200):** l'effondrement sous ombrage (92–100 %) persiste ; FPR après B3 9–15 %.
 - **RoDA-BN (scripts/roda_bn.py ; results/roda/), 1 graine :** adaptation des BatchNorm + Sinkhorn : FPR au seuil source 36 % → 20 %, mais 84 % sous ombrage. Non vérifié contre les chiffres du papier.
 - **Non fait :** reproduction par une équipe tierce (GO/NO-GO 3), test à défauts de couleur appariée, bénéfice de B2 sur éclairage réel AD 2.
+
+### Clarification des protocoles (2026-12-13, après retour de l'encadrant)
+- Nomenclature fixée : B4a = autres modèles (PaDiM, Reverse Distillation), B4b = adaptateur appris du sujet, B5 = recadrage.
+- Trois implémentations distinguées (A anomalib, B pilote, C maison) ; chaque résultat est rattaché à son script, son implémentation, ses effectifs et son commit dans `docs/TRACABILITE.md`.
+- Le paquet AD 2 a été construit avec l'implémentation B ; aucun score officiel n'existe ; la conformité du paquet n'est pas un score.
+- GO/NO-GO 3 non réalisé ; fiche et script de reproduction fournis (`docs/FICHE_REPRODUCTION.md`, `scripts/repro_check.py`).
+- Aucune nouvelle variante n'est ajoutée avant ces clôtures.

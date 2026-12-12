@@ -6,11 +6,11 @@ never delete rows.
 | # | Item | Status | Notes |
 |---|------|--------|-------|
 | 1 | Download via request form (mvtec.com/company/company-research/datasets) | DONE 2026-11-15 | can, vial, sheet_metal; CC BY-NC-SA 4.0 |
-| 2 | Cite dataset: Heckler-Kram et al., arXiv:2503.21622, 2025 | TODO | goes in the paper repo and README |
-| 3 | Register account on benchmark.mvtec.com evaluation server | TODO | before week 11 |
-| 4 | Read submission rules: quota per account/tool/day | TODO | record the official quota here |
-| 5 | Decide submission budget (aim: <= 6 tuning submissions, keep headroom) | TODO | reserve 2 for the final report runs |
-| 6 | Confirm which metrics the server reports (SegF1 official; AUROC?) | TODO | |
+| 2 | Cite dataset: Heckler-Kram et al., arXiv:2503.21622, 2025 | DONE 2026-12-13 | in README, protocole and the report references |
+| 3 | Register account on benchmark.mvtec.com evaluation server | OWNER TO CONFIRM | not recorded in the repo |
+| 4 | Read submission rules: quota per account/tool/day | OWNER TO CONFIRM | earlier note: 2 uploads / 7 days (unverified here) |
+| 5 | Decide submission budget (aim: <= 6 tuning submissions, keep headroom) | OPEN | no upload recorded; the package is built (pilot implementation B) and passes the official checker 8/8 |
+| 6 | Confirm which metrics the server reports (SegF1 official; AUROC?) | PARTLY | AU-PRO0.05 and SegF1 are official; no server result obtained, so no official score exists yet |
 | 7 | Decide calibration-normal policy: validation split only (QR6) | DONE | written into docs/hypotheses.md QR6 |
 | 8 | Never upload memory-bank or calibration files anywhere; images only to server | DONE | policy, standing |
 | 9 | Keep test_private images out of any public repo / notebook screenshot | DONE | policy, standing |
