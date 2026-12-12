@@ -143,3 +143,8 @@ B1 gives no coverage guarantee; B3 on top gives 9.6%. The "seen" arm uses the sa
 - **Literature comparison (scripts/baseline_tta.py; results/tta/):** a simplified, RoDA-inspired affine test-time adaptation (NOT a reproduction of arXiv 2503.14910): source-threshold FPR 12% vs 32% (B2a) vs 36% (none), TPR ~100%; one seed, severity 3.
 - **Different model (scripts/b4_rd.py; results/rd/):** Reverse Distillation trained per category (100 epochs); see results/rd/rows.csv and the report.
 - **Not done:** B1 one family at a time, the sujet's learned adapter B4 (1x1 residual conv with contrastive loss), VisA, MVTec LOCO logical anomalies, bootstrap over seeds, a fair RoDA reproduction, a second AD 2 category set beyond can/vial/sheet_metal.
+
+### Compléments (2026-12-12)
+- **B1 une famille à la fois (results/b1family/):** chaque banque n'aide que sur sa propre famille de décalage (ombrage : 99 % → 21 % de fausses alarmes seulement avec la banque « shading »). Pas de généralisation hors famille.
+- **Adaptateur appris B4 du sujet (results/b4adapter/), 1 graine:** rang plein 36 % → 13 % de fausses alarmes au seuil source, mais AUROC non amélioré (0,996 contre 0,998) et détection B3 plus faible (94 %).
+- **Variance entre graines:** écart-type du FPR au seuil source de 5 points (3 graines) ; non inclus dans les IC bootstrap.

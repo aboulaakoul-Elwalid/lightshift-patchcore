@@ -3,6 +3,8 @@
 PatchCore rendu fiable face aux changements d'éclairage, **sans réentraînement**. Construit et mesuré sur MVTec AD
 (bottle, hazelnut, leather) et vérifié sur de vrais changements d'éclairage dans MVTec AD 2.
 
+> **Rapport livrable (français, PDF) :** `results/report/rapport-lightshift-patchcore-fr.pdf`. Réalisé par Elwalid Aboulaakoul et Ahmed Benahmed, ENSA Berrechid, sous l'encadrement de Pr. Hamid Hrimech et Pr. Amina Aboulmira.
+>
 > **Pour comprendre le projet :** le rapport pédagogique (`results/report/lightshift-learning-report.html`,
 > en anglais, aussi servi sur https://lab.elwalid.dev/lightshift/). Il explique la tâche, les mathématiques de PatchCore,
 > chaque métrique à la main, les deux corrections (B2, B3), chaque expérience avec ses chiffres, ce qui n'a *pas* été fait,
@@ -56,7 +58,8 @@ Données : MVTec AD dans `/mnt/data-ssd/mvtec_ad_full`, MVTec AD 2 dans `/mnt/da
 | autres modèles : PaDiM, Reverse Distillation, adaptation inspirée de RoDA | `scripts/b4_padim.py`, `scripts/b4_rd.py`, `scripts/baseline_tta.py` | `results/b4/`, `results/rd/`, `results/tta/` |
 | contrôles : défauts effacés ? alarme de dérive, recadrage B5 | `scripts/negctl.py`, `scripts/drift_alarm.py`, `scripts/b5_crop.py` | `results/negctl/`, … |
 | suivi MLflow | `scripts/log_mlflow.py` (`pip install -e ".[mlops]"`) | `mlflow.db` |
-| rapport au format article (français) | `scripts/build_article.py` | `results/report/article-lightshift-patchcore.pdf` |
+| rapport PDF livrable (Typst, français) | `scripts/make_report_assets.py` puis `typst compile report/typst/main.typ` | `results/report/rapport-lightshift-patchcore-fr.pdf` |
+| B1 une famille à la fois ; adaptateur appris B4 | `scripts/b1_family.py`, `scripts/b4_adapter.py` | `results/b1family/`, `results/b4adapter/` |
 | premier pilote (conservé pour mémoire) | `scripts/pilot_shift_eval.py` | `results/pilot/` |
 | soumission MVTec AD 2 | `scripts/build_submission.py` | `results/mad2_submission/` |
 

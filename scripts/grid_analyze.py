@@ -48,11 +48,11 @@ def metrics_boot(sg, sb, thr, gi, bi):
     return {"auroc": gt, "fpr": fpr, "tpr": tpr, "f1": f1}
 
 
-def agg(recs, label, variant, cfg, thr, conds, cats=None, rng=None):
+def agg(recs, label, variant, cfg, thr, conds, cats=None, rng=None, seeds=None):
     acc = {m: [] for m in ("auroc", "fpr", "tpr", "f1")}
     ap = []
     for (seed, cat, cond), d in recs.items():
-        if (variant, cfg) not in d or (conds and not conds(cond)) or (cats and cat not in cats):
+        if (variant, cfg) not in d or (conds and not conds(cond)) or (cats and cat not in cats) or (seeds is not None and seed not in seeds):
             continue
         ng, nb = len(d[(variant, cfg)][0]["sg"]), len(d[(variant, cfg)][0]["sb"])
         r2 = np.random.default_rng(hash((seed, cat, cond)) % 2**32)
@@ -82,7 +82,9 @@ def main():
         res, ap, n = agg(recs, label, v, cfg, thr, shifted)
         if not res:
             continue
-        out["main"][label] = {**{m: ci(res[m]) for m in res}, "ap": ap, "cells": n}
+        per_seed = {m: [float(np.mean(agg(recs, label, v, cfg, thr, shifted, seeds={sd})[0][m])) for sd in (0, 1, 2)] for m in ("auroc", "fpr", "tpr")}
+        out["main"][label] = {**{m: ci(res[m]) for m in res}, "ap": ap, "cells": n,
+                              "seed_sd": {m: float(np.std(per_seed[m], ddof=1)) for m in per_seed}, "seed_means": per_seed}
         out["paired"][label] = {m: ci(res[m] - base_res[m]) for m in ("auroc", "tpr", "fpr", "f1")}
     for cat in ("bottle", "hazelnut", "leather"):
         out["per_cat"][cat] = {}
