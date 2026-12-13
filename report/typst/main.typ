@@ -146,6 +146,16 @@ Un adaptateur résiduel $f + W f$ (initialisé à zéro, rang 64, 256 ou plein, 
 
 Latence (QR5) : le rapport p95 « avec correction / sans » est de #N.qr5_gpu sur GPU et #N.qr5_cpu sur CPU. Les mesures CPU ont été faites sur une machine partagée très chargée : elles ne sont pas fiables en valeur absolue. Le calcul de B3 à k = 10 prend #N.cal_gpu s sur GPU.
 
+== 5.1. Captures du démonstrateur
+
+Captures prises sur le démonstrateur en ligne (https://lightshift.elwalid.dev, 13 décembre 2026) : hazelnut, luminosité de sévérité 5, k = 10 photos de calibration. Sur une noisette *saine*, le seuil d'origine déclenche une fausse alarme (0,792 contre un seuil de 0,534) ; B3 (seuil 0,805) et B2+B3 (0,580 contre 0,613) la classent normale.
+
+#figure(image("figures/app_good.png", width: 66%), caption: figure-caption([Démonstrateur : pièce saine sous éclairage décalé. Vanilla : fausse alarme ; B3 et B2+B3 : normal.]))
+
+Sur une noisette *défectueuse* dans les mêmes conditions, les trois méthodes signalent une anomalie : la recalibration ne masque pas le défaut (score 0,835 contre un seuil B3 de 0,805).
+
+#figure(image("figures/app_defect.png", width: 80%), caption: figure-caption([Démonstrateur : pièce défectueuse, mêmes réglages. Les trois méthodes détectent l'anomalie.]))
+
 = 6. Résultats principaux
 
 == 6.1. Grille complète
